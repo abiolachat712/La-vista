@@ -101,6 +101,41 @@ if ("IntersectionObserver" in window) {
 const galleryMarquee = document.querySelector(".gallery-marquee");
 if (galleryMarquee) {
   const resumeGallery = () => galleryMarquee.classList.remove("is-pressed");
+  const mobileGalleryQuery = window.matchMedia("(max-width: 700px)");
+  const galleryRows = galleryMarquee.querySelectorAll(".gallery-row");
+
+  function centerGalleryRows() {
+    galleryRows.forEach(row => {
+      const firstSet = row.querySelector(".gallery-track-set");
+      if (!mobileGalleryQuery.matches || !firstSet) {
+        row.scrollLeft = 0;
+        return;
+      }
+
+      row.scrollLeft = firstSet.getBoundingClientRect().width;
+    });
+  }
+
+  galleryRows.forEach(row => {
+    row.addEventListener("scroll", () => {
+      if (!mobileGalleryQuery.matches) return;
+
+      const firstSet = row.querySelector(".gallery-track-set");
+      if (!firstSet) return;
+
+      const setWidth = firstSet.getBoundingClientRect().width;
+      if (!setWidth) return;
+
+      if (row.scrollLeft < setWidth / 2) {
+        row.scrollLeft += setWidth;
+      } else if (row.scrollLeft > setWidth * 1.5) {
+        row.scrollLeft -= setWidth;
+      }
+    }, { passive: true });
+  });
+
+  window.addEventListener("resize", centerGalleryRows, { passive: true });
+  centerGalleryRows();
 
   if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     galleryMarquee.querySelectorAll(".gallery-frame").forEach(frame => {
